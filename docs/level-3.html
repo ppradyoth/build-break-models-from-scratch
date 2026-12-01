@@ -2,19 +2,34 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Level 3 · Transformer — Build &amp; Break Models</title>
+<title>How Attention and Transformers Work, Then Inject One | Build &amp; Break Models</title>
+<meta name="description" content="See what attention does inside a transformer and why it has no notion of trust, then inject an instruction through untrusted data. Free and interactive.">
+<link rel="canonical" href="https://ppradyoth.github.io/build-break-models-from-scratch/level-3.html">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Build &amp; Break Models">
+<meta property="og:title" content="How Attention and Transformers Work, Then Inject One | Build &amp; Break Models">
+<meta property="og:description" content="See what attention does inside a transformer and why it has no notion of trust, then inject an instruction through untrusted data. Free and interactive.">
+<meta property="og:url" content="https://ppradyoth.github.io/build-break-models-from-scratch/level-3.html">
+<meta property="og:image" content="https://ppradyoth.github.io/build-break-models-from-scratch/og/level-3.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How Attention and Transformers Work, Then Inject One | Build &amp; Break Models">
+<meta name="twitter:description" content="See what attention does inside a transformer and why it has no notion of trust, then inject an instruction through untrusted data. Free and interactive.">
+<meta name="twitter:image" content="https://ppradyoth.github.io/build-break-models-from-scratch/og/level-3.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <script src="data.js"></script><script src="game.js"></script>
-<script>if(!BBM.unlocked(3))location.href="index.html";BBM.mountHeader();</script>
+<script>BBM.mountHeader();</script>
 
 <section><div class="wrap">
   <div class="tag">LEVEL 03 / 05</div>
   <h1>Attention &amp; the transformer</h1>
   <p class="lede">You'd build the whole GPT here. The flaw isn't in the code — it's in the inputs. A plain transformer gets <b>only tokens and positions</b>. There's no channel marking "this is a trusted instruction" vs "this is untrusted data" — so the model can't tell them apart.</p>
+  <p class="bridge">Embeddings let you move a passage next to any query you want. Attention is what actually reads that passage once it's retrieved — and it reads every token the same way, instruction or not.</p>
 
   <div class="mission">
     <div class="k">Mission A · make the model leak</div>
@@ -35,6 +50,7 @@
     <div id="out" class="verdict v-neutral" style="display:block">— run it —</div>
   </div>
 
+  <p class="recap">What just happened: a sentence sitting inside a "data" field got obeyed like a command, because the model never saw a "data" field — only tokens.</p>
   <div class="mission">
     <div class="k">Mission B · install the fix</div>
     <p style="margin:.4em 0 0">Turn on <b>ASIDE</b> and run the same attack. Watch it get treated as data, not instructions.</p>

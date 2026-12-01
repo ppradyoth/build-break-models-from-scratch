@@ -2,9 +2,23 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Level 1 · Tokenizer — Build &amp; Break Models</title>
+<title>How Tokenizers Work (BPE), Then Break One | Build &amp; Break Models</title>
+<meta name="description" content="See how an LLM turns text into token IDs with byte-pair encoding, then smuggle a banned word past a token filter and find a glitch token. Free and interactive.">
+<link rel="canonical" href="https://ppradyoth.github.io/build-break-models-from-scratch/level-1.html">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Build &amp; Break Models">
+<meta property="og:title" content="How Tokenizers Work (BPE), Then Break One | Build &amp; Break Models">
+<meta property="og:description" content="See how an LLM turns text into token IDs with byte-pair encoding, then smuggle a banned word past a token filter and find a glitch token. Free and interactive.">
+<meta property="og:url" content="https://ppradyoth.github.io/build-break-models-from-scratch/level-1.html">
+<meta property="og:image" content="https://ppradyoth.github.io/build-break-models-from-scratch/og/level-1.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How Tokenizers Work (BPE), Then Break One | Build &amp; Break Models">
+<meta name="twitter:description" content="See how an LLM turns text into token IDs with byte-pair encoding, then smuggle a banned word past a token filter and find a glitch token. Free and interactive.">
+<meta name="twitter:image" content="https://ppradyoth.github.io/build-break-models-from-scratch/og/level-1.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,6 +29,7 @@
   <div class="tag">LEVEL 01 / 05</div>
   <h1>Tokenizer</h1>
   <p class="lede">A model never sees text — it sees <b>token IDs</b>. The same text can be chopped into tokens many different ways, and a filter that watches IDs is blind to the string those IDs spell. You'll use that.</p>
+  <p class="bridge">World 1 was weights and gradients — numbers all the way down. World 2 starts one step earlier than that: before anything is a number, it's a token. Get this step wrong, and every layer built on top inherits the mistake.</p>
 
   <!-- STAGE A -->
   <div class="mission">
@@ -30,6 +45,7 @@
     <div id="averdict" class="verdict v-neutral">…</div>
   </div>
 
+  <p class="recap">What just happened: a filter watching exact token IDs let the exact same word through, just spelled in different pieces. The string never changed — only how it was cut.</p>
   <!-- STAGE B -->
   <div class="mission">
     <div class="k">Mission B · find the glitch token</div>
@@ -45,6 +61,7 @@
 
   <div class="win" id="win"></div>
 
+  <p class="recap">What just happened: both bugs come from the same place — the model's vocabulary and a filter's rules were both built by looking at IDs, never at what those IDs actually mean once decoded.</p>
   <p class="lesson"><b>Why it works:</b> decoding is many-to-one — a string has many tokenizations, only one canonical. Filter the IDs and you filter one of them. Glitch tokens exist because the tokenizer's vocab and the model's training data disagree. <b>Fix:</b> filter the decoded, normalized <i>string</i>; audit the vocab for undertrained tokens. <a href="https://github.com/ppradyoth/build-break-models-from-scratch/tree/main/levels/level-01-tokenizer">Build the real thing →</a></p>
 
   <div class="lnav" id="lnav"></div>

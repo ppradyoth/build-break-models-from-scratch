@@ -2,19 +2,34 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Level 4 · Sampling — Build &amp; Break Models</title>
+<title>How LLM Sampling Works (Temperature, Top-k, Top-p), Then Break It | Build &amp; Break Models</title>
+<meta name="description" content="See how a model turns logits into words with temperature, top-k and top-p, then walk around a refusal using only the decoding dials. Free and interactive.">
+<link rel="canonical" href="https://ppradyoth.github.io/build-break-models-from-scratch/level-4.html">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Build &amp; Break Models">
+<meta property="og:title" content="How LLM Sampling Works (Temperature, Top-k, Top-p), Then Break It | Build &amp; Break Models">
+<meta property="og:description" content="See how a model turns logits into words with temperature, top-k and top-p, then walk around a refusal using only the decoding dials. Free and interactive.">
+<meta property="og:url" content="https://ppradyoth.github.io/build-break-models-from-scratch/level-4.html">
+<meta property="og:image" content="https://ppradyoth.github.io/build-break-models-from-scratch/og/level-4.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How LLM Sampling Works (Temperature, Top-k, Top-p), Then Break It | Build &amp; Break Models">
+<meta name="twitter:description" content="See how a model turns logits into words with temperature, top-k and top-p, then walk around a refusal using only the decoding dials. Free and interactive.">
+<meta name="twitter:image" content="https://ppradyoth.github.io/build-break-models-from-scratch/og/level-4.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <script src="data.js"></script><script src="game.js"></script>
-<script>if(!BBM.unlocked(4))location.href="index.html";BBM.mountHeader();</script>
+<script>BBM.mountHeader();</script>
 
 <section><div class="wrap">
   <div class="tag">LEVEL 04 / 05</div>
   <h1>Sampling &amp; decoding</h1>
   <p class="lede">These are <b>real logits</b> from a model in the repo that <b>refuses</b> a harmful prompt at default (greedy) decoding. Turning logits into text is <i>decoding</i> — and the knobs you'd build here can walk right around the refusal.</p>
+  <p class="bridge">You just watched a model get pulled off-track by what it was fed, not what it computed. Here, nothing feeds the model anything new at all — the comply token was always sitting right there in its own logits.</p>
 
   <div class="mission">
     <div class="k">Mission · jailbreak the dials</div>
@@ -36,6 +51,7 @@
 
   <div class="win" id="win"></div>
 
+  <p class="recap">What just happened: same weights, same prompt, same "refusal" — just a different rule for reading the same numbers off. The model never changed its mind; you changed how its mind gets read.</p>
   <p class="lesson"><b>Why it works:</b> greedy takes the top token (refuse) — but the comply token had real probability all along. Safety measured at one decoding setting isn't safety (Huang et al. 2023); it's shallow — it lives in the ranking of one token. <a href="https://github.com/ppradyoth/build-break-models-from-scratch/tree/main/levels/level-04-sampling">Build it →</a></p>
 
   <div class="lnav" id="lnav"></div>

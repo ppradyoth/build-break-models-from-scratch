@@ -3,56 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Build &amp; Break Models — a CTF</title>
-<meta name="description" content="A 5-level CTF: build a tiny AI model from scratch and break every layer of it. Capture a flag per level. Runs in your browser.">
+<title>How LLMs Work Inside: Build an AI Model, Then Break It (Free Interactive Game)</title>
+<meta name="description" content="Learn how AI models work from the inside: neurons, neural networks, LLMs and AI systems. Build each layer yourself, then break it with a real published attack. Free, in your browser.">
+<link rel="canonical" href="https://ppradyoth.github.io/build-break-models-from-scratch/">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Build &amp; Break Models">
+<meta property="og:title" content="How LLMs Work Inside: Build an AI Model, Then Break It (Free Interactive Game)">
+<meta property="og:description" content="Learn how AI models work from the inside: neurons, neural networks, LLMs and AI systems. Build each layer yourself, then break it with a real published attack. Free, in your browser.">
+<meta property="og:url" content="https://ppradyoth.github.io/build-break-models-from-scratch/">
+<meta property="og:image" content="https://ppradyoth.github.io/build-break-models-from-scratch/og/home.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How LLMs Work Inside: Build an AI Model, Then Break It (Free Interactive Game)">
+<meta name="twitter:description" content="Learn how AI models work from the inside: neurons, neural networks, LLMs and AI systems. Build each layer yourself, then break it with a real published attack. Free, in your browser.">
+<meta name="twitter:image" content="https://ppradyoth.github.io/build-break-models-from-scratch/og/home.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Build & Break Models", "alternateName": "How LLMs work inside, built and broken", "description": "Learn how AI models work from the inside: neurons, neural networks, LLMs and AI systems. Build each layer yourself, then break it with a real published attack. Free, in your browser.", "url": "https://ppradyoth.github.io/build-break-models-from-scratch/", "image": "https://ppradyoth.github.io/build-break-models-from-scratch/og/home.png", "isAccessibleForFree": true, "inLanguage": "en", "learningResourceType": "Interactive course", "educationalLevel": "Beginner to intermediate", "teaches": ["How a neuron computes", "How neural networks train", "How hidden layers and backprop work", "Overfitting and membership inference", "How tokenizers work", "How embeddings and retrieval work", "How attention and transformers work", "How sampling and decoding work", "Where refusal lives in a model", "How AI systems (RAG, tools, agents, memory) work", "How each layer is attacked and defended"], "keywords": "how neural networks work, how LLMs work, how ChatGPT works inside, build an LLM from scratch, AI red teaming, AI security, adversarial examples, data poisoning, backdoor attack, membership inference, abliteration", "author": {"@type": "Person", "name": "Pradyoth Prashanth", "url": "https://github.com/ppradyoth"}, "license": "https://opensource.org/licenses/MIT"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="scanbg"></div>
 <script src="data.js"></script><script src="game.js"></script>
 <script>BBM.mountHeader();</script>
 
-<section style="padding-top:52px">
-<div class="wrap">
-  <div class="tag">// a 5-level CTF · runs in your browser · ~10 min</div>
-  <h1>Build a model from scratch.<br><span class="g">Break every layer of it.</span></h1>
-  <p class="sub">Five levels. Each one you attack a real mechanism and <b>capture a flag</b>. No install, no clone — the whole model stack, playable here.</p>
+<section class="hero-sci"><div class="wrap">
+  <span class="eyebrow"><span class="dot"></span> SYSTEM ONLINE · TRANSMISSION FROM 2100</span>
+  <h1>You've used AI your<br>whole life.<br><span class="g">Now see inside one.</span></h1>
+  <p class="sub2">A free, structured course for anyone who builds with AI or breaks it for a living. Every world, you <b>build one real piece of a model</b> — a neuron, an attention head, an agent loop — then <b>break it</b> with a real published attack. No signup. No black box. Nothing here touches a live service.</p>
   <div class="cta">
-    <a class="btn primary" id="startbtn" href="level-1.html">▶ Start Level 1</a>
-    <a class="btn" href="https://github.com/ppradyoth/build-break-models-from-scratch">★ The repo (build it for real)</a>
+    <a class="btn primary" id="startbtn" href="nn-neuron.html">▶ Initialize: start World 1</a>
+    <a class="btn" href="https://github.com/ppradyoth/build-break-models-from-scratch">View the code</a>
   </div>
-  <p class="small" style="margin-top:16px;max-width:64ch">You can attack models but can't explain them — or the reverse. This is the bridge. Every attack is a real published technique on a real toy model. <b>Nothing here touches a live service.</b> — <a href="https://github.com/ppradyoth">@ppradyoth</a></p>
+  <nav class="signal" aria-label="Jump to a world">
+    <a class="w1" href="#world-1">W1 · Neural nets</a><span class="arrow">→</span>
+    <a class="w2" href="#world-2">W2 · Inside an LLM</a><span class="arrow">→</span>
+    <a class="w3" href="#world-3">W3 · AI systems</a><span class="arrow">→</span>
+    <a class="w4" href="#world-4">W4 · Defend</a>
+  </nav>
+  <p class="small" style="margin-top:14px;max-width:64ch">Every attack comes from a published paper, every model is a toy built for this course, and <b>nothing here touches a live service.</b> From the maker of the <a href="https://prompt-injection-ctf-2026.web.app">Prompt Injection CTF</a>. · <a href="https://github.com/ppradyoth">@ppradyoth</a></p>
+</div></section>
 
-  <div class="levels" id="levels"></div>
-  <p class="small" style="margin-top:20px">Progress is saved in this browser. <a href="#" id="reset">Reset progress</a></p>
-</div>
-</section>
+<div id="worldmap"></div>
 
-<footer><div class="wrap small">
-  MIT · every level is also a real, tested exercise in the <a href="https://github.com/ppradyoth/build-break-models-from-scratch">repo</a> — here you play it, there you write the code.
-</div></footer>
+<section><div class="wrap">
+  <p class="small" style="margin-top:0">Progress is saved in this browser, per level. <a href="#" id="reset">Reset all progress</a> · <a href="glossary.html">Glossary of every term used</a></p>
+</div></section>
 
 <script>
 (function(){
-  const el=document.getElementById("levels");
-  const icons={1:"🔤",2:"🧭",3:"🧠",4:"🎲",5:"🎯"};
-  BBM.LEVELS.forEach(L=>{
-    const done=BBM.done(L.n), open=BBM.unlocked(L.n);
-    const a=document.createElement("a");
-    a.className="lcard"+(done?" done":"")+(!open?" locked":"");
-    a.href=open?("level-"+L.n+".html"):"#";
-    a.innerHTML='<span class="n">LEVEL 0'+L.n+'</span><span class="st">'+(done?"✅":open?icons[L.n]:"🔒")+'</span>'+
-      '<h3>'+L.title+'</h3><div class="d">'+L.d+'</div>'+
-      '<div class="status '+(done?"done":open?"open":"locked")+'">'+(done?"FLAG CAPTURED":open?"▶ play":"complete level "+(L.n-1)+" to unlock")+'</div>';
-    el.appendChild(a);
+  const STATUS_LABEL={online:"ALL SYSTEMS ONLINE",partial:"PARTIALLY ONLINE",locked:"COMING SOON"};
+  const root=document.getElementById("worldmap");
+  BBM.WORLDS.forEach(W=>{
+    const levels=BBM.LEVELS.filter(L=>L.w===W.n);
+    const built=levels.filter(L=>!L.soon);
+    const doneCount=built.filter(L=>BBM.done(L.id)).length;
+    const status = built.length===0 ? "locked" : (built.length<levels.length ? "partial" : (doneCount===built.length&&built.length>0?"online":"online"));
+    const sec=document.createElement("section"); sec.id="world-"+W.n; sec.className="sector w"+W.n;
+    sec.innerHTML='<div class="sector-head">'+
+        '<div><div class="sector-id">SECTOR 0'+W.n+'</div><h2>'+W.name+'</h2><p>'+W.d+'</p></div>'+
+        '<span class="sector-status '+status+'">'+STATUS_LABEL[status]+'</span>'+
+      '</div>'+
+      '<div class="hud"><span>levels <b>'+levels.length+'</b></span><span>live now <b>'+built.length+'</b></span>'+(built.length?'<span>cleared <b>'+doneCount+' / '+built.length+'</b></span>':'')+'</div>'+
+      '<div class="node-row">'+levels.map(L=>{
+        if(L.soon) return '<span class="node locked"><span class="nn">0'+L.n+'</span><h4>'+L.title+'</h4><div class="nd">'+L.d+'</div><div class="soontag" style="margin-top:8px">locked · coming soon</div></span>';
+        const d=BBM.done(L.id);
+        return '<a class="node" href="'+L.id+'.html"><span class="nn">0'+L.n+'</span>'+(d?'<span class="nck">✓</span>':'')+'<h4>'+L.title+'</h4><div class="nd">'+L.d+'</div></a>';
+      }).join("")+'</div>';
+    root.appendChild(sec);
   });
-  // continue where you left off
-  const firstOpen = BBM.LEVELS.find(L=>!BBM.done(L.n)) || BBM.LEVELS[0];
-  const sb=document.getElementById("startbtn");
-  sb.href = "level-"+firstOpen.n+".html";
-  sb.textContent = BBM.count()===0 ? "▶ Start Level 1" : (BBM.count()===5 ? "🏆 See your results" : "▶ Continue — Level "+firstOpen.n);
-  if(BBM.count()===5) sb.href="victory.html";
+  if(BBM.count()>0){ const sb=document.getElementById("startbtn"); sb.href=BBM.nextHref();
+    sb.textContent = BBM.count()===BBM.total() ? "🏆 See your progress" : "▶ Resume ("+BBM.count()+"/"+BBM.total()+" flags)"; }
   document.getElementById("reset").addEventListener("click",e=>{e.preventDefault();BBM.reset();});
 })();
 </script>

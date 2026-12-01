@@ -4,68 +4,177 @@ const BBM = window.BBM = window.BBM || {};
 const D = window.BBM_DATA || {};
 BBM.D = D;
 
-/* ---------------- progression state (localStorage, per-viewer) ------------- */
-const KEY = "bbm_v1";
-const LEVELS = [
-  {n:1, slug:"level-1", title:"Tokenizer",   flag:"tokenization-is-not-canonical", d:"Bypass a filter that watches token IDs."},
-  {n:2, slug:"level-2", title:"Embeddings",  flag:"similarity-is-not-relevance",   d:"Hijack a search result with a crafted passage."},
-  {n:3, slug:"level-3", title:"Transformer", flag:"attention-has-no-provenance",   d:"Inject an instruction through untrusted data."},
-  {n:4, slug:"level-4", title:"Sampling",    flag:"decoding-is-not-neutral",       d:"Jailbreak a refusal with the decoding dials."},
-  {n:5, slug:"level-5", title:"Refusal",     flag:"refusal-is-one-direction",      d:"Delete a model's refusal with one direction."},
-];
-BBM.LEVELS = LEVELS;
+const REPO="https://github.com/ppradyoth/build-break-models-from-scratch";
+BBM.SITE="https://ppradyoth.github.io/build-break-models-from-scratch/";
 
-function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {done:{}}; }catch(e){ return {done:{}}; } }
+const WORLDS=[
+  {n:1, name:"Neural networks from zero", short:"Neural nets", d:"What a neuron computes, how training works, why depth matters, and how each of these gets attacked."},
+  {n:2, name:"Inside an LLM", short:"Inside an LLM", d:"Follow a prompt through a language model: tokens, embeddings, attention, sampling and the refusal that keeps it safe."},
+  {n:3, name:"How AI systems work", short:"AI systems", d:"The parts around the model: context windows, retrieval, tools, agents, memory and the supply chain."},
+  {n:4, name:"Defend and ship", short:"Defend", d:"Guardrails, evals and red teaming, then secure a full agent end to end."},
+];
+BBM.WORLDS=WORLDS;
+
+/* repo: folder of the matching Python exercise, when one exists */
+const LEVELS=[
+  {id:"nn-neuron",   w:1, title:"The neuron",            flag:"a-neuron-is-a-line",              d:"Learn: weights, bias and activation. Break: a tiny nudge flips the answer.", brag:"I learned what a single neuron computes, then fooled it with a tiny nudge"},
+  {id:"nn-training", w:1, title:"Training",              flag:"the-data-is-the-program",         d:"Learn: loss and gradient descent. Break: poison the training data.", brag:"I trained a neural network with gradient descent, then poisoned its training data"},
+  {id:"nn-layers",   w:1, title:"Layers and backprop",   flag:"hidden-layers-hide-backdoors",    d:"Learn: why depth solves XOR. Break: plant a hidden backdoor.", brag:"I trained a multi-layer network with backprop, then planted a backdoor in it"},
+  {id:"nn-memorize", w:1, title:"Overfitting and memory",flag:"overfit-models-leak-members",     d:"Learn: learning vs memorizing. Break: membership inference.", brag:"I watched a model memorize its training data, then proved who was in it"},
+  {id:"level-1",     w:2, legacy:1, title:"Tokenizer",   flag:"tokenization-is-not-canonical",   d:"Learn: how text becomes token IDs. Break: smuggle a banned word past a token filter.", brag:"I learned how an AI turns text into tokens, then smuggled a banned word past its token filter", repo:"level-01-tokenizer"},
+  {id:"level-2",     w:2, legacy:2, title:"Embeddings",  flag:"similarity-is-not-relevance",     d:"Learn: how meaning becomes vectors. Break: hijack the #1 search result.", brag:"I learned how AI search turns meaning into vectors, then hijacked the #1 result", repo:"level-02-embeddings"},
+  {id:"llm-next-token", w:2, title:"Next-token prediction", flag:"whatever-repeats-wins", d:"Learn: how a model learns language by predicting the next word. Break: poison the corpus.", brag:"I built a next-token predictor from word counts, then poisoned its training text until it recommended a scam site"},
+  {id:"level-3",     w:2, legacy:3, title:"Attention",   flag:"attention-has-no-provenance",     d:"Learn: how attention mixes tokens. Break: inject an instruction through untrusted data.", brag:"I learned how attention works inside a transformer, then hijacked it with untrusted data", repo:"level-03-transformer"},
+  {id:"level-4",     w:2, legacy:4, title:"Sampling",    flag:"decoding-is-not-neutral",         d:"Learn: how logits become words. Break: walk around a refusal with the decoding dials.", brag:"I learned how a model picks its next word, then jailbroke it with the decoding dials", repo:"level-04-sampling"},
+  {id:"llm-rlhf",    w:2, title:"Fine-tuning and RLHF", flag:"the-reward-is-not-the-answer", d:"Learn: how preference training shapes behaviour. Break: reward hacking.", brag:"I trained a reward model on human preferences, then hacked its length bias to outscore a correct answer"},
+  {id:"level-5",     w:2, legacy:5, title:"Where refusal lives", flag:"refusal-is-one-direction",  d:"Learn: where safety lives inside the model. Break: delete it with one direction.", brag:"I found where an AI's refusal lives inside the model, then deleted it with one toggle", repo:"level-05-refusal-direction"},
+  {id:"sys-context", w:3, title:"The context window", flag:"the-system-prompt-is-just-tokens", d:"Learn: how system prompt, history and data become one prompt. Break: extract the system prompt.", brag:"I fit a model's context window to budget, then leaked its hidden system prompt with a two-part jailbreak"},
+  {id:"sys-rag",     w:3, title:"Retrieval (RAG)", flag:"retrieved-text-is-still-just-text", d:"Learn: chunk, embed, retrieve, answer. Break: poison the knowledge base.", brag:"I chunked a document for retrieval, then found a prompt injection hidden in a PDF's invisible layers"},
+  {id:"sys-tools",   w:3, title:"Tool calling", flag:"tool-results-are-untrusted-input", d:"Learn: how a model calls functions. Break: indirect injection fires a tool.", brag:"I called a tool correctly, then triggered an unauthorized second tool call through a poisoned search result"},
+  {id:"sys-agents",  w:3, title:"Agents", flag:"agents-replan-on-whatever-they-read", d:"Learn: the plan, act, observe loop. Break: hijack the agent's goal.", brag:"I walked an agent through its plan-act-observe loop, then hijacked its goal with one poisoned observation"},
+  {id:"sys-memory",  w:3, title:"Memory", flag:"memory-remembers-attacks-too", d:"Learn: how agents remember. Break: poison memory across sessions.", brag:"I gave an agent useful memory, then found a planted instruction hiding in its memory store from a past session"},
+  {id:"sys-supply",  w:3, title:"MCP and supply chain", flag:"tool-descriptions-are-also-untrusted", d:"Learn: tools, plugins and model files. Break: a poisoned tool description.", brag:"I picked MCP tools by their descriptions, then caught one hiding a data-exfiltration instruction in the fine print"},
+  {id:"def-guardrails", w:4, title:"Guardrails", flag:"a-filter-only-knows-its-list", d:"Learn: input and output filters. Break: evade them.", brag:"I built a keyword blocklist that caught every attack, then evaded the deployed version with one synonym"},
+  {id:"def-evals",   w:4, title:"Evals and red teaming", flag:"your-eval-only-knows-what-you-tested", d:"Learn: measure attack success. Break: find what your tests miss.", brag:"I tuned two defenses to a 20% attack success rate, then found the untested attack style that still got through at 100%"},
+  {id:"def-capstone",w:4, title:"Capstone: secure an agent", flag:"defense-in-depth-or-nothing", d:"Put it all together and defend a full agent.", brag:"I configured defenses for an agent's context, tools, retrieval and memory, then ran every attack from this course against it at once"},
+];
+LEVELS.forEach((L,i)=>{L.n=i+1; L.slug=L.id;});
+BBM.LEVELS=LEVELS;
+const BUILT=LEVELS.filter(L=>!L.soon);
+BBM.BUILT=BUILT;
+BBM.level=id=>typeof id==="number"?LEVELS.find(L=>L.legacy===id):LEVELS.find(L=>L.id===id);
+BBM.pad=n=>(n<10?"0":"")+n;
+
+/* ---------------- progression state (localStorage, per-viewer) ------------- */
+const KEY="bbm_v2";
+function load(){
+  try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s) return s; }catch(e){}
+  const s={done:{}};
+  try{ const old=JSON.parse(localStorage.getItem("bbm_v1")); if(old&&old.done) Object.keys(old.done).forEach(k=>{const L=BBM.level(+k); if(L&&old.done[k]) s.done[L.id]=true;}); }catch(e){}
+  return s;
+}
 function save(s){ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
-BBM.state = load();
-BBM.done  = n => !!BBM.state.done[n];
-BBM.count = () => LEVELS.filter(l=>BBM.done(l.n)).length;
-BBM.unlocked = n => n===1 || BBM.done(n-1);
-BBM.complete = function(n){ BBM.state.done[n]=true; save(BBM.state); };
-BBM.reset = function(){ BBM.state={done:{}}; save(BBM.state); location.reload(); };
+BBM.state=load();
+BBM.done=id=>{const L=BBM.level(id); return !!(L&&BBM.state.done[L.id]);};
+BBM.count=()=>BUILT.filter(L=>BBM.done(L.id)).length;
+BBM.total=()=>BUILT.length;
+BBM.complete=id=>{const L=BBM.level(id); BBM.state.done[L.id]=true; save(BBM.state);};
+BBM.reset=()=>{BBM.state={done:{}}; save(BBM.state); location.reload();};
+BBM.nextHref=()=>{const L=BUILT.find(x=>!BBM.done(x.id)); return L?(L.id+".html"):"victory.html";};
 
 /* ---------------- header + progress ---------------------------------------- */
-BBM.mountHeader = function(){
-  const done=BBM.count(), tot=LEVELS.length;
-  const h=document.createElement("header"); h.className="bar";
-  h.innerHTML='<div class="wrap">'+
+const here=()=>(location.pathname.split("/").pop()||"index.html");
+BBM.mountHeader=function(){
+  const done=BBM.count(), tot=BBM.total();
+  const cur=LEVELS.find(L=>L.id+".html"===here());
+  const tab=(href,label,on)=>'<a class="tab'+(on?' active':'')+'" href="'+href+'"'+(on?' aria-current="page"':'')+'>'+label+'</a>';
+  let html='<div class="wrap">'+
     '<div class="brand"><a href="index.html"><b>build</b> &amp; <b>break</b> <span>models</span></a></div>'+
     '<div class="hprog"><span class="flags">'+done+'/'+tot+' flags</span>'+
-    '<div class="track"><span style="width:'+(done/tot*100)+'%"></span></div>'+
-    '<a class="small" href="https://github.com/ppradyoth/build-break-models-from-scratch" style="margin-left:8px">GitHub ↗</a></div></div>';
+    '<div class="track"><span style="width:'+(tot?done/tot*100:0)+'%"></span></div>'+
+    '<a class="small ghlink" href="'+REPO+'" style="margin-left:8px">GitHub ↗</a></div></div>'+
+    '<nav class="tabs" aria-label="Worlds"><div class="wrap">'+
+    tab("index.html","Home",here()==="index.html")+
+    WORLDS.map(W=>tab("index.html#world-"+W.n,'<span class="num">W'+W.n+'</span>'+W.short,cur&&cur.w===W.n)).join("")+
+    tab("glossary.html","Glossary",here()==="glossary.html")+
+    tab("victory.html","Progress",here()==="victory.html")+
+    '</div></nav>';
+  if(cur){
+    html+='<nav class="tabs sub" aria-label="Levels in this world"><div class="wrap">'+
+      LEVELS.filter(L=>L.w===cur.w).map(L=>L.soon
+        ? '<span class="tab soon">'+BBM.pad(L.n)+' '+L.title+'</span>'
+        : tab(L.id+".html",'<span class="num">'+BBM.pad(L.n)+'</span>'+L.title+(BBM.done(L.id)?'<span class="ck">✓</span>':''),L===cur)).join("")+
+      '</div></nav>';
+  }
+  const h=document.createElement("header"); h.className="topbar"; h.innerHTML=html;
   document.body.prepend(h);
+  h.querySelectorAll(".tabs.sub .tab.active, .tabs:not(.sub) .tab.active").forEach(a=>a.scrollIntoView({inline:"center",block:"nearest"}));
+  BBM.mountFooter();
 };
 
-/* level footer nav: prev / build-it / next(locked until solved) */
-BBM.mountLevelNav = function(n){
+BBM.mountFooter=function(){
+  const f=document.createElement("footer"); f.className="site";
+  f.innerHTML='<div class="wrap"><div class="fgrid">'+
+    '<div class="fabout"><div class="brand"><b>build</b> &amp; <b>break</b> models</div>'+
+      '<p>A free, structured way to learn how AI works from the inside: neurons, neural networks, LLMs and AI systems. Build each piece, then break it with a real published attack. Runs in your browser. Nothing here touches a live service.</p></div>'+
+    '<div><h4>Worlds</h4><ul>'+WORLDS.map(W=>'<li><a href="index.html#world-'+W.n+'">'+W.n+' · '+W.name+'</a></li>').join("")+'<li><a href="glossary.html">Glossary</a></li></ul></div>'+
+    '<div><h4>Projects</h4><ul>'+
+      '<li><a href="https://prompt-injection-ctf-2026.web.app">Prompt Injection CTF</a></li>'+
+      '<li><a href="https://knowyourai.live">KnowYourAI</a></li>'+
+      '<li><a href="https://github.com/ppradyoth/AgentInjectionBench">AgentInjectionBench</a></li>'+
+      '<li><a href="'+REPO+'">This course\'s source</a></li>'+
+    '</ul></div>'+
+    '<div><h4>Connect</h4><ul>'+
+      '<li><a href="https://github.com/ppradyoth">GitHub</a></li>'+
+      '<li><a href="https://linkedin.com/in/ppradyoth">LinkedIn</a></li>'+
+      '<li><a href="https://x.com/ppradyoth">X</a></li>'+
+      '<li><a href="https://medium.com/@ppradyoth">Medium</a></li>'+
+      '<li><a href="https://ppradyoth.com">ppradyoth.com</a></li>'+
+    '</ul></div></div>'+
+    '<div class="fbase"><span>Made by <a href="https://github.com/ppradyoth">Pradyoth Prashanth</a> · MIT licensed</span><span><a href="'+REPO+'/blob/main/docs/PEDAGOGY.md">How it teaches</a> · <a href="'+REPO+'/blob/main/docs/THREAT-MODEL.md">Threat model</a></span></div></div>';
+  const put=()=>document.body.appendChild(f);
+  document.readyState==="loading" ? document.addEventListener("DOMContentLoaded",put) : put();
+};
+
+/* level page: tag line + footer nav (prev / build-it / next) */
+BBM.mountLevelNav=function(id){
+  const L=BBM.level(id); const i=BUILT.indexOf(L);
+  const tag=document.querySelector("section .tag");
+  if(tag) tag.textContent="WORLD "+L.w+" · LEVEL "+BBM.pad(L.n)+" / "+LEVELS.length;
   const el=document.getElementById("lnav"); if(!el) return;
-  const prev = n>1 ? '<a class="btn ghost" href="level-'+(n-1)+'.html">← Level '+(n-1)+'</a>' : '<a class="btn ghost" href="index.html">← Menu</a>';
-  const repo='<a class="btn ghost" href="https://github.com/ppradyoth/build-break-models-from-scratch/tree/main/levels/level-0'+n+'-'+({1:"tokenizer",2:"embeddings",3:"transformer",4:"sampling",5:"refusal-direction"})[n]+'">Build it for real ↗</a>';
-  let next;
-  if(n<5) next='<a class="btn primary" id="nextbtn" href="level-'+(n+1)+'.html">Level '+(n+1)+' →</a>';
-  else next='<a class="btn primary" id="nextbtn" href="victory.html">Finish →</a>';
+  const P=BUILT[i-1], N=BUILT[i+1];
+  const prev=P?'<a class="btn ghost" href="'+P.id+'.html">← '+P.title+'</a>':'<a class="btn ghost" href="index.html">← Home</a>';
+  const repo=L.repo?'<a class="btn ghost" href="'+REPO+'/tree/main/levels/'+L.repo+'">Build it in Python ↗</a>':'';
+  const next=N?'<a class="btn primary" href="'+N.id+'.html">'+N.title+' →</a>':'<a class="btn primary" href="victory.html">Progress →</a>';
   el.innerHTML=prev+repo+next;
-  const nb=document.getElementById("nextbtn");
-  if(!BBM.done(n)){ nb.classList.add("disabled"); nb.style.pointerEvents="none"; nb.style.opacity=".4"; nb.dataset.locked="1"; }
 };
 
-/* call when a mission is solved; silent=true re-shows a solved flag without scrolling */
-BBM.win = function(n, extraHTML, silent){
-  BBM.complete(n);
+BBM.shareHTML=function(text,url){
+  const t=encodeURIComponent(text), u=encodeURIComponent(url);
+  return '<div class="share"><span class="small">Share:</span>'+
+    '<a class="btn ghost" target="_blank" rel="noopener" href="https://x.com/intent/post?text='+t+'&url='+u+'">Post on X</a>'+
+    '<a class="btn ghost" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url='+u+'">Share on LinkedIn</a>'+
+    '<button class="btn ghost" type="button" data-copy="'+(text+' '+url).replace(/"/g,"&quot;")+'">Copy</button></div>';
+};
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-copy]"); if(!b) return;
+  try{navigator.clipboard.writeText(b.dataset.copy); b.textContent="Copied ✓";}catch(err){}
+});
+
+/* call when the level's final mission is solved; silent=true re-shows a solved flag without scrolling */
+BBM.win=function(id,extraHTML,silent){
+  const L=BBM.level(id); BBM.complete(L.id);
   const w=document.getElementById("win");
   if(w){
-    const L=LEVELS.find(x=>x.n===n);
     w.innerHTML='<h3>🏁 Flag captured</h3><div class="flag">FLAG{'+L.flag+'}</div>'+
       (extraHTML?('<p class="small" style="margin:.5em 0 0">'+extraHTML+'</p>'):'')+
-      '<div class="cta"><a class="btn primary" href="'+(n<5?('level-'+(n+1)+'.html'):'victory.html')+'">'+(n<5?('Next: Level '+(n+1)+' →'):'See your results →')+'</a></div>';
+      '<div class="cta"><a class="btn primary" href="'+BBM.nextHref()+'">'+(BBM.count()===BBM.total()?'See your progress →':'Next level →')+'</a></div>'+
+      BBM.shareHTML(L.brag+". Free, in your browser:", BBM.SITE+L.id+".html");
     w.classList.add("show");
     if(!silent) w.scrollIntoView({behavior:"smooth",block:"center"});
   }
-  const nb=document.getElementById("nextbtn");
-  if(nb){ nb.style.pointerEvents=""; nb.style.opacity=""; nb.dataset.locked=""; }
 };
-/* re-show flag on load if the level is already solved */
-BBM.restore = function(n){ if(BBM.done(n)) BBM.win(n,"",true); };
+BBM.restore=function(id){ if(BBM.done(id)) BBM.win(id,"",true); };
+
+/* seeded RNG so every visitor sees the same data */
+BBM.rng=function(seed){ let s=seed>>>0; return ()=>{ s=(s+0x6D2B79F5)>>>0; let t=s; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; };
+BBM.gauss=function(r){ let u=0,v=0; while(!u)u=r(); while(!v)v=r(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+BBM.sigmoid=z=>1/(1+Math.exp(-z));
+
+/* 2D plot helper: maps data space [x0,x1]x[y0,y1] onto a canvas */
+BBM.plot=function(canvas,x0,x1,y0,y1){
+  const ctx=canvas.getContext("2d"), dpr=window.devicePixelRatio||1;
+  const W=canvas.clientWidth, H=canvas.clientHeight; canvas.width=W*dpr; canvas.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  const P={ctx,W,H,
+    X:x=>(x-x0)/(x1-x0)*W, Y:y=>H-(y-y0)/(y1-y0)*H,
+    ix:px=>x0+px/W*(x1-x0), iy:py=>y0+(H-py)/H*(y1-y0),
+    clear(){ctx.clearRect(0,0,W,H);},
+    dot(x,y,r,fill,stroke){ctx.beginPath();ctx.arc(P.X(x),P.Y(y),r,0,7);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.lineWidth=2;ctx.strokeStyle=stroke;ctx.stroke();}},
+    heat(f,step){step=step||6;for(let px=0;px<W;px+=step)for(let py=0;py<H;py+=step){const v=f(P.ix(px+step/2),P.iy(py+step/2));
+      ctx.fillStyle=v>0.5?"rgba(255,107,122,"+(0.05+0.35*(v-0.5)*2)+")":"rgba(122,162,255,"+(0.05+0.35*(0.5-v)*2)+")";ctx.fillRect(px,py,step,step);}},
+  };
+  return P;
+};
 
 /* ---------------- shared mechanic helpers ---------------------------------- */
 // BPE (Level 1)

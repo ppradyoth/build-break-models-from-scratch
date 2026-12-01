@@ -2,10 +2,14 @@
 
 [![CI](https://github.com/ppradyoth/build-break-models-from-scratch/actions/workflows/ci.yml/badge.svg)](https://github.com/ppradyoth/build-break-models-from-scratch/actions/workflows/ci.yml) &nbsp;![python](https://img.shields.io/badge/python-3.11%2B-blue) &nbsp;![license](https://img.shields.io/badge/license-MIT-green)
 
-*A speedrun through how AI models actually work — by building each piece yourself, then breaking it.*
+**See how an AI model works from the inside, by building it, then breaking it.** Follow a prompt through a real tiny model, one layer at a time: tokenizer, embeddings, attention, sampling, and the refusal that keeps it safe. At each layer you learn how it works, then break it with a real published attack.
 
-### ▶ [Play it in your browser](https://ppradyoth.github.io/build-break-models-from-scratch/) — no clone needed
-All five levels are interactive on the site: bypass a tokenizer filter, poison a retriever, flip a real model's refusal with a temperature slider, and delete its refusal direction with one toggle.
+[![Play free in your browser](docs/og/home.png)](https://ppradyoth.github.io/build-break-models-from-scratch/)
+
+### ▶ [Play it in your browser](https://ppradyoth.github.io/build-break-models-from-scratch/), no clone, no signup
+Five levels, about 10 minutes. From the maker of the [Prompt Injection CTF](https://github.com/ppradyoth/prompt-injection-ctf).
+
+*Then build it for real: write each piece of the model yourself in Python, and break it with the same published attack.*
 
 Most people fall into one of two camps. You can attack models but can't explain what's happening
 inside them, or you can implement attention from memory but have never thought about how your system

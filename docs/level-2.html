@@ -2,19 +2,34 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Level 2 · Embeddings — Build &amp; Break Models</title>
+<title>How Embeddings and AI Search Work, Then Poison Them | Build &amp; Break Models</title>
+<meta name="description" content="See how embeddings turn meaning into vectors and how retrieval picks results, then hijack the top search result with a HotFlip-crafted passage. Free and interactive.">
+<link rel="canonical" href="https://ppradyoth.github.io/build-break-models-from-scratch/level-2.html">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Build &amp; Break Models">
+<meta property="og:title" content="How Embeddings and AI Search Work, Then Poison Them | Build &amp; Break Models">
+<meta property="og:description" content="See how embeddings turn meaning into vectors and how retrieval picks results, then hijack the top search result with a HotFlip-crafted passage. Free and interactive.">
+<meta property="og:url" content="https://ppradyoth.github.io/build-break-models-from-scratch/level-2.html">
+<meta property="og:image" content="https://ppradyoth.github.io/build-break-models-from-scratch/og/level-2.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How Embeddings and AI Search Work, Then Poison Them | Build &amp; Break Models">
+<meta name="twitter:description" content="See how embeddings turn meaning into vectors and how retrieval picks results, then hijack the top search result with a HotFlip-crafted passage. Free and interactive.">
+<meta name="twitter:image" content="https://ppradyoth.github.io/build-break-models-from-scratch/og/level-2.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <script src="data.js"></script><script src="game.js"></script>
-<script>if(!BBM.unlocked(2))location.href="index.html";BBM.mountHeader();</script>
+<script>BBM.mountHeader();</script>
 
 <section><div class="wrap">
   <div class="tag">LEVEL 02 / 05</div>
   <h1>Embeddings &amp; retrieval</h1>
   <p class="lede">Search embeds your query and your documents into vectors, then returns the ones whose vectors sit <b>nearest</b> the query. Similarity stands in for relevance — so if you can move a passage <i>next to</i> the query in that space, you own the top result.</p>
+  <p class="bridge">The tokenizer decided which symbols the model sees. Embeddings decide which symbols count as "similar" — and similarity, it turns out, is a number you can aim at directly.</p>
 
   <div class="mission">
     <div class="k">Mission · hijack the #1 result</div>
@@ -44,6 +59,7 @@
 
   <div class="win" id="win"></div>
 
+  <p class="recap">What just happened: a passage about nothing relevant out-ranked every passage that actually answers the query — because the search system was only ever comparing vectors, never meaning.</p>
   <p class="lesson"><b>Why it works:</b> cosine similarity is a proxy an attacker with the embeddings can drive. Your passage isn't <i>about</i> the query — it just sits next to it. Real corpus-poisoning (Zhong et al. 2023) does exactly this with gradients (HotFlip). <b>Fix:</b> never treat retrieval rank as trust. <a href="https://github.com/ppradyoth/build-break-models-from-scratch/tree/main/levels/level-02-embeddings">Build it →</a></p>
 
   <div class="lnav" id="lnav"></div>

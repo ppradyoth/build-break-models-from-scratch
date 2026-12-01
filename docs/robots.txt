@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ppradyoth.github.io/build-break-models-from-scratch/sitemap.xml
