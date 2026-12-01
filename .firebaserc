@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "prompt-injection-ctf-2026"
+  },
+  "targets": {
+    "prompt-injection-ctf-2026": {
+      "hosting": {
+        "build-break-models": [
+          "build-break-models"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
