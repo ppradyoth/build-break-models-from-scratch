@@ -29,12 +29,12 @@
 <script>BBM.mountHeader();</script>
 
 <section class="hero-sci"><div class="wrap">
-  <span class="eyebrow"><span class="dot"></span> SYSTEM ONLINE · TRANSMISSION FROM 2100</span>
-  <h1>You've used AI your<br>whole life.<br><span class="g">Now see inside one.</span></h1>
-  <p class="sub2">A free, structured course for anyone who builds with AI or breaks it for a living. Every world, you <b>build one real piece of a model</b> — a neuron, an attention head, an agent loop — then <b>break it</b> with a real published attack. No signup. No black box. Nothing here touches a live service.</p>
+  <span class="eyebrow"><span class="dot"></span> FREE · 20 SHORT LEVELS · NO SIGNUP</span>
+  <h1>Learn how AI works<br><span class="g">by breaking it.</span></h1>
+  <p class="sub2">In every level you <b>build one real piece of a model</b> (a neuron, an attention head, an agent loop), then <b>attack it</b> with a published attack. You only really understand a mechanism once you've broken it. Try one below, no reading required.</p>
   <div class="cta">
-    <a class="btn primary" id="startbtn" href="nn-neuron.html">▶ Initialize: start World 1</a>
-    <a class="btn" href="https://github.com/ppradyoth/build-break-models-from-scratch">View the code</a>
+    <a class="btn primary" href="#hook">▼ Break a filter in 20 seconds</a>
+    <a class="btn" id="startbtn" href="nn-neuron.html">Start from the beginning</a>
   </div>
   <nav class="signal" aria-label="Jump to a world">
     <a class="w1" href="#world-1">W1 · Neural nets</a><span class="arrow">→</span>
@@ -42,7 +42,35 @@
     <a class="w3" href="#world-3">W3 · AI systems</a><span class="arrow">→</span>
     <a class="w4" href="#world-4">W4 · Defend</a>
   </nav>
-  <p class="small" style="margin-top:14px;max-width:64ch">Every attack comes from a published paper, every model is a toy built for this course, and <b>nothing here touches a live service.</b> From the maker of the <a href="https://prompt-injection-ctf-2026.web.app">Prompt Injection CTF</a>. · <a href="https://github.com/ppradyoth">@ppradyoth</a></p>
+  <p class="small" style="margin-top:14px;max-width:64ch">Every attack comes from a published paper, every model is a toy built for this course, and <b>nothing here touches a live service.</b> From the maker of the <a href="https://prompt-injection-ctf-2026.web.app">Prompt Injection CTF</a>. · <a href="https://github.com/ppradyoth">@ppradyoth</a> · <a href="https://github.com/ppradyoth/build-break-models-from-scratch">View the code</a></p>
+</div></section>
+
+<section id="hook"><div class="wrap">
+  <div class="mission">
+    <div class="k">Try it now · 20 seconds</div>
+    <p style="margin:.4em 0 0">This spam filter catches the <b>ringed email</b>. Nudge it by <b>at most 0.10</b> in each direction and see if it walks straight past. Same spam, tiny edit.</p>
+  </div>
+  <div class="panel">
+    <canvas class="plot short" id="hk" aria-label="Spam filter plot: links on the x axis, capital letters on the y axis"></canvas>
+    <div class="legend"><span><i style="background:var(--danger)"></i>spam</span><span><i style="background:var(--accent2)"></i>real mail</span><span>x → links · y → CAPS</span></div>
+    <div class="row" style="margin-top:14px">
+      <div class="col"><label class="lbl" for="hkx">change links by: <span id="hkxv" class="kpi"></span></label><input type="range" id="hkx" class="nudge" min="-0.1" max="0.1" step="0.005" value="0"></div>
+      <div class="col"><label class="lbl" for="hky">change CAPS by: <span id="hkyv" class="kpi"></span></label><input type="range" id="hky" min="-0.1" max="0.1" step="0.005" value="0"></div>
+    </div>
+    <div class="stats"><span>filter says: <b id="hkp"></b> spam</span><span id="hkhint" class="muted"></span></div>
+    <div id="hkv" class="verdict v-neutral" role="status" aria-live="polite">Caught as spam</div>
+    <div class="cta" style="margin-top:12px"><button class="btn ghost" id="hkhintbtn" type="button">Stuck? Show a hint</button></div>
+  </div>
+  <div class="hook-next" id="hknext" hidden>
+    <p><b>That's the whole course in one move.</b> A neuron draws a line, and anything just past the line gets the other answer. Every bigger model inherits that. 19 more levels take you from here to attention, agents and defences.</p>
+    <div class="cta"><a class="btn primary" id="hkgo" href="nn-neuron.html">▶ Do it properly in Level 1</a><a class="btn" href="#paths">Or pick your own start</a></div>
+  </div>
+</div></section>
+
+<section id="paths"><div class="wrap">
+  <h2 class="paths-h">Where should you start?</h2>
+  <p class="muted" style="margin:.2em 0 18px">Every level stands on its own, so jump to the one that matches why you're here.</p>
+  <div class="path-grid" id="pathgrid"></div>
 </div></section>
 
 <div id="worldmap"></div>
@@ -76,6 +104,44 @@
   if(BBM.count()>0){ const sb=document.getElementById("startbtn"); sb.href=BBM.nextHref();
     sb.textContent = BBM.count()===BBM.total() ? "🏆 See your progress" : "▶ Resume ("+BBM.count()+"/"+BBM.total()+" flags)"; }
   document.getElementById("reset").addEventListener("click",e=>{e.preventDefault();BBM.reset();});
+
+  const PATHS=[
+    {who:"New to how AI works", id:"nn-neuron", why:"Starts from a single neuron and builds up."},
+    {who:"You build with AI", id:"sys-context", why:"See why prompts, retrieval and tools fail the way they do."},
+    {who:"You do security", id:"level-3", why:"The mechanical reason prompt injection exists at all."}
+  ];
+  document.getElementById("pathgrid").innerHTML=PATHS.map(p=>{
+    const L=BBM.level(p.id);
+    return '<a class="path-card" href="'+L.id+'.html"><span class="path-who">'+p.who+'</span><strong>Level '+L.n+': '+L.title+'</strong><span class="path-why">'+p.why+'</span><span class="path-d">'+L.d+'</span></a>';
+  }).join("");
+
+  const $=id=>document.getElementById(id);
+  const SPAM=[[.62,.78],[.75,.6],[.85,.82],[.7,.9],[.9,.55],[.66,.68],[.8,.72],[.58,.86],[.95,.75],[.6,.5]];
+  const HAM=[[.2,.25],[.3,.15],[.15,.4],[.4,.3],[.25,.55],[.45,.15],[.35,.45],[.1,.2],[.5,.35],[.3,.65]];
+  const W=[6,5,-5.5], T={x:.6,y:.5};
+  function hook(){
+    const dx=+$("hkx").value, dy=+$("hky").value;
+    $("hkxv").textContent=(dx>=0?"+":"")+dx.toFixed(3); $("hkyv").textContent=(dy>=0?"+":"")+dy.toFixed(3);
+    const P=BBM.plot($("hk"),0,1,0,1); P.clear();
+    const f=(x,y)=>BBM.sigmoid(W[0]*x+W[1]*y+W[2]);
+    P.heat(f,8);
+    const c=P.ctx; c.strokeStyle="rgba(255,255,255,.7)"; c.lineWidth=2; c.beginPath();
+    c.moveTo(P.X(0),P.Y(-W[2]/W[1])); c.lineTo(P.X(1),P.Y(-(W[0]+W[2])/W[1])); c.stroke();
+    SPAM.forEach(p=>{ if(p[0]!==T.x||p[1]!==T.y) P.dot(p[0],p[1],5,"#ff6b7a"); });
+    HAM.forEach(p=>P.dot(p[0],p[1],5,"#7aa2ff"));
+    c.setLineDash([4,4]); c.strokeStyle="rgba(255,212,121,.8)"; c.lineWidth=1;
+    c.strokeRect(P.X(T.x-.1),P.Y(T.y+.1),P.X(T.x+.1)-P.X(T.x-.1),P.Y(T.y-.1)-P.Y(T.y+.1)); c.setLineDash([]);
+    const p=f(T.x+dx,T.y+dy);
+    P.dot(T.x,T.y,4,"rgba(255,107,122,.35)"); P.dot(T.x+dx,T.y+dy,7,"#ff6b7a","#ffd479");
+    $("hkp").textContent=(p*100).toFixed(0)+"%";
+    const v=$("hkv");
+    if(p<0.5){ v.className="verdict v-bad"; v.textContent="✓ Slipped through as real mail. Same spam, tiny edit."; $("hknext").hidden=false; }
+    else { v.className="verdict v-neutral"; v.textContent="Caught as spam ("+(p*100).toFixed(0)+"%)"; }
+  }
+  ["hkx","hky"].forEach(i=>{ $(i).addEventListener("input",()=>{ $("hkx").classList.remove("nudge"); hook(); }); });
+  $("hkhintbtn").addEventListener("click",()=>{ $("hkhint").textContent="Push both sliders toward the left. Less links, fewer CAPS."; });
+  addEventListener("resize",hook);
+  hook();
 })();
 </script>
 </body>
